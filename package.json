@@ -1,0 +1,33 @@
+{
+  "name": "shadowpq",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Falcon-512 authorization and exact-intent compatibility layer for Solana",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ye11oc4t/ShadowPQ.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "demo": "node src/cli.js",
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage",
+    "check": "npm test && npm run build",
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.5.0",
+    "@noble/post-quantum": "0.8.0",
+    "@solana/wallet-standard-features": "1.5.0",
+    "@wallet-standard/base": "1.1.1",
+    "@wallet-standard/features": "1.1.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.2"
+  }
+}

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Run the ShadowPQ Falcon-512 transaction-intent integrity demo locally."
+    />
+    <title>ShadowPQ Shield — Local verifier demo</title>
+    <link rel="icon" href="/src/assets/shadowpq-logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body class="demo-page">
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="ShadowPQ home">
+        <img class="brand-logo" src="/src/assets/shadowpq-logo.svg" alt="" width="36" height="36" />
+        <span class="brand-word"><strong>Shadow</strong><span>PQ</span></span>
+      </a>
+      <div class="demo-mode"><i></i> Local verifier</div>
+      <a class="nav-cta" href="./index.html">Back to overview</a>
+    </header>
+
+    <main class="demo-main frame">
+      <section class="demo-intro">
+        <div>
+          <p class="meta-line"><span></span>Falcon-512 / Canonical intent / Replay guard</p>
+          <h1>Try to break<br />the authorization.</h1>
+        </div>
+        <p>
+          실제 자산이나 RPC를 사용하지 않습니다. 브라우저에서 Falcon 키를 만들고,
+          하나의 SPL Token transfer intent를 서명한 뒤 변조와 replay를 검증합니다.
+        </p>
+      </section>
+
+      <section class="demo-workbench" aria-label="ShadowPQ verification workbench">
+        <div class="workbench-head">
+          <div>
+            <span class="workbench-label">Test fixture</span>
+            <strong>SPL Token transfer / Devnet-shaped intent</strong>
+          </div>
+          <div id="run-state" class="run-state"><i></i><span>Ready</span></div>
+          <button id="run" class="button button-primary" type="button">Run Falcon flow</button>
+        </div>
+
+        <div class="workbench-grid">
+          <div class="intent-panel">
+            <div class="panel-head"><span>Signed transaction intent</span><span>canonical v1</span></div>
+            <dl class="intent-fields">
+              <div><dt>cluster</dt><dd>devnet</dd></div>
+              <div><dt>gateway</dt><dd id="gateway-id">6hTz…rP2K</dd></div>
+              <div><dt>wallet PDA</dt><dd id="wallet-pda">2cYv…9JwQ</dd></div>
+              <div><dt>program</dt><dd>Tokenkeg…Q5DA</dd></div>
+              <div><dt>instruction</dt><dd>Transfer 1.250000</dd></div>
+              <div><dt>nonce / expiry</dt><dd>42 / 500000000</dd></div>
+              <div><dt>SHA-256 digest</dt><dd id="intent-digest">awaiting compile</dd></div>
+            </dl>
+
+            <div class="pipeline" aria-label="Verification pipeline">
+              <article data-step="compile"><span></span><strong>Compile</strong><small>canonical bytes</small></article>
+              <article data-step="sign"><span></span><strong>Sign</strong><small>Falcon-512</small></article>
+              <article data-step="verify"><span></span><strong>Verify</strong><small>policy binding</small></article>
+              <article data-step="block"><span></span><strong>Challenge</strong><small>tamper checks</small></article>
+            </div>
+          </div>
+
+          <div class="console-panel">
+            <div class="panel-head"><span>Verifier output</span><span id="phase-label">awaiting run</span></div>
+            <pre id="log" aria-live="polite">READY  No keys generated
+SCOPE  Local verifier only
+ACTION Run the Falcon flow</pre>
+          </div>
+        </div>
+
+        <dl class="metric-rail">
+          <div><dt>Envelope</dt><dd id="envelope-size">—</dd></div>
+          <div><dt>SHA-256 digest</dt><dd id="digest-size">—</dd></div>
+          <div><dt>Falcon public key</dt><dd id="public-key-size">—</dd></div>
+          <div><dt>Signature</dt><dd id="signature-size">—</dd></div>
+          <div><dt>Exact intent</dt><dd id="exact-result">WAIT</dd></div>
+          <div><dt>Tamper suite</dt><dd id="tamper-result">WAIT</dd></div>
+        </dl>
+      </section>
+
+      <aside class="implementation-strip" aria-label="Executable post-quantum implementation stack">
+        <div>
+          <span>Running PQC implementation</span>
+          <strong>@noble/post-quantum 0.8.0</strong>
+        </div>
+        <code>Falcon-512 → SHA-256(intent) → compressed signature → 666 B SVM wire field</code>
+        <em>Browser-local / no RPC</em>
+      </aside>
+
+      <section class="challenge-section">
+        <div>
+          <p class="section-kicker">Adversarial checks</p>
+          <h2>Change one field.</h2>
+          <p>원래 서명을 유지한 채 payload만 바꿉니다. 서명이 검증되면 실패입니다.</p>
+        </div>
+        <div class="challenge-controls" aria-label="Tamper test controls">
+          <button type="button" data-mutation="recipient" disabled><span>Recipient</span><small>account pubkey</small></button>
+          <button type="button" data-mutation="amount" disabled><span>Amount</span><small>instruction data</small></button>
+          <button type="button" data-mutation="program" disabled><span>Program</span><small>program ID</small></button>
+          <button type="button" data-mutation="accountMeta" disabled><span>Account meta</span><small>writable flag</small></button>
+          <button id="replay" type="button" disabled><span>Replay</span><small>nonce 42 again</small></button>
+          <button id="tamper" class="legacy-control" type="button" disabled>Recipient</button>
+        </div>
+      </section>
+
+      <section class="binding-section">
+        <div>
+          <p class="section-kicker">Gateway policy</p>
+          <h2>The relayer pays.<br />It does not decide.</h2>
+        </div>
+        <div class="policy-list">
+          <div><span>Fee payer</span><strong>Relayer</strong><em>outside authorization</em></div>
+          <div><span>Asset authority</span><strong>ShadowPQ PDA</strong><em>Gateway controlled</em></div>
+          <div><span>Authorization</span><strong>Falcon envelope</strong><em>exact intent only</em></div>
+          <div><span>Replay state</span><strong>Nonce + expiry</strong><em>fail closed</em></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer frame">
+      <span>ShadowPQ Shield</span>
+      <span>Evidence boundary: browser-local verification</span>
+      <span>No Devnet execution claimed</span>
+    </footer>
+    <script type="module" src="/src/browser.js"></script>
+  </body>
+</html>

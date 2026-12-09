@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="ShadowPQ Shield — Falcon-512 authorization and a Solana-native Gateway execution layer."
+    />
+    <meta property="og:title" content="ShadowPQ — Post-quantum execution for Solana" />
+    <meta property="og:description" content="Executable Falcon-512 authorization over canonical Solana intents." />
+    <meta property="og:image" content="./shadowpq-busan-cover.png" />
+    <title>ShadowPQ Shield — Post-quantum execution for Solana</title>
+    <link rel="icon" href="/src/assets/shadowpq-logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body class="landing-page">
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="ShadowPQ home">
+        <img class="brand-logo" src="/src/assets/shadowpq-logo.svg" alt="" width="36" height="36" />
+        <span class="brand-word"><strong>Shadow</strong><span>PQ</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#architecture">Architecture</a>
+        <a href="#stack">PQC stack</a>
+        <a href="#proof">Proof</a>
+        <a href="#boundary">Boundary</a>
+      </nav>
+      <a class="nav-cta" href="./demo.html">Open demo</a>
+    </header>
+
+    <main id="top">
+      <section class="hero frame">
+        <div class="hero-copy">
+          <p class="meta-line"><span></span>Solana post-quantum execution / Local prototype</p>
+          <h1>Sign the exact intent.<br />Execute through Solana.</h1>
+          <p class="hero-lede">
+            기존 dApp의 transaction intent를 canonical envelope로 고정하고,
+            실제 Falcon-512로 승인한 뒤 ShadowPQ Gateway가 PDA 권한으로 실행합니다.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="./demo.html">Run the verifier</a>
+            <a class="button button-quiet" href="#architecture">Inspect architecture</a>
+          </div>
+          <dl class="proof-strip" aria-label="Prototype proof summary">
+            <div><dt>1</dt><dd>canonical envelope</dd></div>
+            <div><dt>4 / 4</dt><dd>tamper cases blocked</dd></div>
+            <div><dt>0</dt><dd>RPC calls or funds</dd></div>
+          </dl>
+        </div>
+
+        <div class="signature-stage" aria-label="Signed authorization envelope visualization">
+          <div class="stage-head">
+            <span>Authorization matrix</span>
+            <span class="live-state"><i></i> policy bound</span>
+          </div>
+          <div class="matrix-shell">
+            <div id="signature-matrix" class="signature-matrix" aria-hidden="true"></div>
+            <div class="scanline" aria-hidden="true"></div>
+            <div class="matrix-core">
+              <span>FALCON-512</span>
+              <strong>SHADOW<br />PQ</strong>
+              <small>nonce 42 / devnet</small>
+            </div>
+          </div>
+          <div class="binding-ticker" aria-hidden="true">
+            <span>cluster</span><span>gateway ID</span><span>wallet PDA</span>
+            <span>accounts</span><span>instruction data</span><span>expiry</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="statement-section" id="architecture">
+        <div class="frame statement-grid">
+          <div>
+            <p class="section-kicker">Execution model</p>
+            <h2>What gets signed is<br />what gets executed.</h2>
+          </div>
+          <p class="statement-copy">
+            Relayer는 수수료를 지불할 뿐, 승인 내용을 바꿀 수 없습니다. cluster,
+            Gateway program ID, smart-account PDA, nonce, expiry, ordered accounts와
+            instruction data를 canonical bytes로 만든 뒤 SHA-256 digest 전체를
+            Falcon-512 서명 범위에 묶습니다.
+          </p>
+        </div>
+
+        <figure class="frame architecture-flow" aria-label="A Solana instruction is reviewed, signed with Falcon, verified by ShadowPQ Gateway, and executed by the target program with PDA authority intact.">
+          <figcaption class="flow-console">
+            <span><i aria-hidden="true"></i> Authorization route</span>
+            <code>request://wallet → pqsig://falcon → solana://cpi</code>
+          </figcaption>
+
+          <div class="execution-corridor">
+            <div class="route-line" aria-hidden="true"><span></span></div>
+
+            <article class="flow-node node-input">
+              <div class="node-visual" aria-hidden="true">
+                <svg viewBox="0 0 72 72" fill="none">
+                  <rect x="10" y="14" width="52" height="42" rx="3" />
+                  <path d="M10 25h52M18 20h2m6 0h2m6 0h2M21 35h18m-18 8h11" />
+                  <path class="icon-accent" d="m44 39 8 5-8 5z" />
+                </svg>
+              </div>
+              <div class="node-copy">
+                <span class="node-role">01 / REQUEST</span>
+                <strong>Existing dApp</strong>
+                <p>Normal Solana instruction</p>
+                <em>unchanged</em>
+              </div>
+            </article>
+
+            <article class="flow-node node-wallet">
+              <div class="node-visual" aria-hidden="true">
+                <svg viewBox="0 0 72 72" fill="none">
+                  <path d="M14 23h39a5 5 0 0 1 5 5v25H19a5 5 0 0 1-5-5V23Z" />
+                  <path d="M14 27v-5a5 5 0 0 1 5-5h32" />
+                  <path d="M44 34h14v10H44a5 5 0 0 1 0-10Z" />
+                  <path class="icon-accent" d="m25 38 5 5 10-12" />
+                </svg>
+              </div>
+              <div class="node-copy">
+                <span class="node-role">02 / REVIEW</span>
+                <strong>Wallet Standard</strong>
+                <p>Approve the exact intent</p>
+                <em>user approved</em>
+              </div>
+            </article>
+
+            <section class="authorization-core" aria-label="Post-quantum authorization and execution gate">
+              <div class="core-label"><span></span> Post-quantum trust boundary</div>
+
+              <article class="flow-node node-falcon">
+                <div class="node-visual" aria-hidden="true">
+                  <svg viewBox="0 0 72 72" fill="none">
+                    <path d="M12 21h48v34H12z" />
+                    <path d="m13 23 23 18 23-18" />
+                    <path class="lattice" d="m20 17 7 7m2-7 7 7m2-7 7 7m2-7 7 7" />
+                    <path class="icon-accent" d="m45 48 4 4 8-9" />
+                  </svg>
+                </div>
+                <div class="node-copy">
+                  <span class="node-role">03 / SIGN</span>
+                  <strong>Falcon compiler</strong>
+                  <p>Canonical envelope</p>
+                  <em>scope sealed</em>
+                </div>
+              </article>
+
+              <div class="signed-handoff" aria-hidden="true">
+                <span>signed bytes</span>
+                <i></i>
+                <code>7F·A2·PQ</code>
+              </div>
+
+              <article class="flow-node node-gateway">
+                <div class="node-visual gateway-mark" aria-hidden="true">
+                  <span></span>
+                  <img src="./src/assets/shadowpq-logo.svg" alt="" />
+                </div>
+                <div class="node-copy">
+                  <span class="node-role">04 / VERIFY</span>
+                  <strong>ShadowPQ Gateway</strong>
+                  <p>Verify digest · consume nonce · CPI</p>
+                  <em>SVM verifier target</em>
+                </div>
+              </article>
+            </section>
+
+            <article class="flow-node node-output">
+              <div class="node-visual solana-mark" aria-hidden="true">
+                <svg viewBox="0 0 72 72" fill="none">
+                  <defs>
+                    <linearGradient id="solana-flow-gradient" x1="14" y1="14" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#14f195" />
+                      <stop offset=".52" stop-color="#00c2ff" />
+                      <stop offset="1" stop-color="#9945ff" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M23 17h36l-10 11H13l10-11Zm0 15h36L49 43H13l10-11Zm0 15h36L49 58H13l10-11Z" fill="url(#solana-flow-gradient)" />
+                </svg>
+              </div>
+              <div class="node-copy">
+                <span class="node-role">05 / EXECUTE</span>
+                <strong>Solana program</strong>
+                <p>PDA-signed CPI</p>
+                <em>authority intact</em>
+              </div>
+            </article>
+          </div>
+
+          <div class="relayer-lane" aria-label="Relayer is the fee payer and transport only">
+            <div class="relayer-badge"><i aria-hidden="true"></i><span>RELAYER</span></div>
+            <div>
+              <strong>Fee payer + transport</strong>
+              <p>Recent blockhash와 제출 시점은 담당하지만, 서명된 asset semantics는 수정할 수 없습니다.</p>
+            </div>
+            <span class="lane-wire" aria-hidden="true"></span>
+            <em>outside Falcon scope / no asset authority</em>
+          </div>
+
+          <div class="signed-scope">
+            <p><i aria-hidden="true"></i> Falcon signed scope</p>
+            <div>
+              <span>cluster</span><span>gateway ID</span><span>smart-account PDA</span><span>nonce + expiry</span><span>accounts</span><span>instruction data</span>
+            </div>
+            <strong>IMMUTABLE</strong>
+          </div>
+        </figure>
+      </section>
+
+      <section class="stack-section" id="stack">
+        <div class="frame stack-layout">
+          <div class="stack-intro">
+            <p class="section-kicker">Executable PQC stack</p>
+            <h2>PQC is the<br />authorization root.</h2>
+            <p>
+              Falcon-512는 장식용 라벨이 아닙니다. 현재 데모는 실제 키 생성·서명·검증을 실행하고,
+              온체인 Gateway 경로도 동일한 32-byte digest와 666-byte wire field를 사용하도록 설계합니다.
+            </p>
+            <div class="pqc-choice">
+              <span>Selected MVP scheme</span>
+              <strong>Falcon-512</strong>
+              <p>897 B public key · ≤666 B compressed signature · reusable lattice key</p>
+            </div>
+          </div>
+
+          <div class="stack-ledger" role="table" aria-label="ShadowPQ cryptographic and Solana libraries">
+            <div class="stack-row stack-head" role="row">
+              <span role="columnheader">Status</span>
+              <span role="columnheader">Layer</span>
+              <span role="columnheader">Library / program</span>
+              <span role="columnheader">Role</span>
+            </div>
+            <div class="stack-row live" role="row">
+              <em role="cell">RUNNING</em>
+              <strong role="cell">PQC signer</strong>
+              <code role="cell">@noble/post-quantum 0.8.0</code>
+              <span role="cell">Falcon-512 keygen · sign · verify</span>
+            </div>
+            <div class="stack-row live" role="row">
+              <em role="cell">RUNNING</em>
+              <strong role="cell">Pre-hash</strong>
+              <code role="cell">@noble/hashes 2.5.0</code>
+              <span role="cell">SHA-256 canonical intent digest</span>
+            </div>
+            <div class="stack-row tested" role="row">
+              <em role="cell">TESTED</em>
+              <strong role="cell">Wallet boundary</strong>
+              <code role="cell">@solana/wallet-standard-features 1.5.0</code>
+              <span role="cell">chain · feature · transaction-v1 probe</span>
+            </div>
+            <div class="stack-row target" role="row">
+              <em role="cell">DEVNET TARGET</em>
+              <strong role="cell">SVM verifier</strong>
+              <code role="cell">solana-falcon512 / Vector adapter</code>
+              <span role="cell">direct Gateway or exact Vector-digest adapter</span>
+            </div>
+            <div class="stack-row optional" role="row">
+              <em role="cell">SEPARATE PROFILE</em>
+              <strong role="cell">One-time vault</strong>
+              <code role="cell">WOTS+ / XMSS</code>
+              <span role="cell">stealth rotation; not mixed into Falcon MVP</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ledger-section" id="proof">
+        <div class="frame ledger-layout">
+          <div class="ledger-intro">
+            <p class="section-kicker">Signed bindings</p>
+            <h2>Six fields.<br />One authorization.</h2>
+            <p>
+              어느 한 필드라도 달라지면 같은 Falcon 서명은 통과하지 않습니다.
+              데모는 실제 Falcon-512 키 생성·서명·검증을 브라우저 안에서 실행합니다.
+            </p>
+            <a class="text-link" href="./demo.html">Inspect the live checks</a>
+          </div>
+          <div class="binding-ledger" role="table" aria-label="Signed authorization fields">
+            <div role="row"><span role="cell">Network</span><strong role="cell">cluster / genesis binding</strong><em role="cell">BOUND</em></div>
+            <div role="row"><span role="cell">Program</span><strong role="cell">Gateway program ID</strong><em role="cell">BOUND</em></div>
+            <div role="row"><span role="cell">Authority</span><strong role="cell">smart-account PDA</strong><em role="cell">BOUND</em></div>
+            <div role="row"><span role="cell">Replay</span><strong role="cell">nonce + expiry slot</strong><em role="cell">BOUND</em></div>
+            <div role="row"><span role="cell">Accounts</span><strong role="cell">ordered metas + flags</strong><em role="cell">BOUND</em></div>
+            <div role="row"><span role="cell">Call</span><strong role="cell">program ID + instruction data</strong><em role="cell">BOUND</em></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="difference-section">
+        <div class="frame">
+          <p class="section-kicker">Technical difference</p>
+          <h2 class="section-title">Not another wallet island.</h2>
+          <div class="comparison" role="table" aria-label="Technical comparison">
+            <div class="comparison-row comparison-head" role="row">
+              <span role="columnheader">Approach</span>
+              <span role="columnheader">PQC primitive</span>
+              <span role="columnheader">Solana role</span>
+              <span role="columnheader">What remains</span>
+            </div>
+            <div class="comparison-row" role="row">
+              <strong role="cell">Standard wallet</strong>
+              <span role="cell">Ed25519</span>
+              <span role="cell">Mature Wallet Standard UX</span>
+              <span role="cell">No PQ authorization path</span>
+            </div>
+            <div class="comparison-row" role="row">
+              <strong role="cell">Solana recovery roadmap</strong>
+              <span role="cell">Falcon · ML-DSA · SLH-DSA</span>
+              <span role="cell">Protocol recovery path</span>
+              <span role="cell">Roadmap; not daily dApp authorization</span>
+            </div>
+            <div class="comparison-row" role="row">
+              <strong role="cell">Vector</strong>
+              <span role="cell">Falcon · WOTS · XMSS · others</span>
+              <span role="cell">Digest verify · nonce · PDA CPI</span>
+              <span role="cell">Execution primitive, not intent-review UX</span>
+            </div>
+            <div class="comparison-row highlighted" role="row">
+              <strong role="cell">ShadowPQ</strong>
+              <span role="cell">Falcon-512 over canonical digest</span>
+              <span role="cell">Wallet adapter + Falcon Gateway</span>
+              <span role="cell">Reviewable end-to-end integration</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="boundary-section" id="boundary">
+        <div class="frame boundary-grid">
+          <div>
+            <p class="section-kicker">Evidence boundary</p>
+            <h2>Prototype claims stay<br />inside the proof.</h2>
+          </div>
+          <div class="boundary-columns">
+            <article>
+              <h3>Verified now</h3>
+              <ul>
+                <li>Real Falcon-512 keygen, sign and verify</li>
+                <li>SHA-256 pre-hash and 666-byte wire preparation</li>
+                <li>Canonical SPL Token transfer intent</li>
+                <li>Recipient, amount, program and meta tamper rejection</li>
+                <li>Wallet Standard v1 capability probe</li>
+              </ul>
+            </article>
+            <article>
+              <h3>Next on Devnet</h3>
+              <ul>
+                <li>Deploy a Falcon Gateway or exact Vector adapter</li>
+                <li>Connect live Wallet Standard approval</li>
+                <li>Measure compute units and transaction bytes</li>
+                <li>Publish program ID, Explorer proof and key-storage model</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="closing-section">
+        <div class="frame closing-grid">
+          <h2>Inspect the signature.<br />Break the intent.</h2>
+          <div>
+            <p>정상 요청과 변조 요청을 같은 화면에서 비교해 보세요.</p>
+            <a class="button button-primary" href="./demo.html">Launch local demo</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer frame">
+      <span>ShadowPQ Shield</span>
+      <span>Busan Blockchain Hackathon 2026</span>
+      <span>Falcon-512 local verifier / no RPC / no funds</span>
+    </footer>
+    <script type="module" src="/src/landing.js"></script>
+  </body>
+</html>

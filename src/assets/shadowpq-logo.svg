@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <title>ShadowPQ canonical gateway</title>
+  <defs>
+    <linearGradient id="solana" x1="5" y1="6" x2="43" y2="42" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#14F195"/>
+      <stop offset=".5" stop-color="#00C2FF"/>
+      <stop offset="1" stop-color="#9945FF"/>
+    </linearGradient>
+  </defs>
+  <path d="M14 5h19l10 10v12" stroke="url(#solana)" stroke-width="4" stroke-linecap="square"/>
+  <path d="M34 43H15L5 33V15" stroke="url(#solana)" stroke-width="4" stroke-linecap="square"/>
+  <rect x="14" y="14" width="20" height="20" fill="#05060A" stroke="#F5F7FB" stroke-width="2"/>
+  <path d="M18 20h12M18 25h8" stroke="#8F98A8" stroke-width="2" stroke-linecap="square"/>
+  <path d="m28 28 10 10" stroke="url(#solana)" stroke-width="4" stroke-linecap="square"/>
+  <rect x="28" y="19" width="3" height="3" fill="#14F195"/>
+</svg>
